@@ -161,6 +161,26 @@ public class BigramModel {
      */
     public void saveModel(String fileName) throws IOException { // Question 3
         // TODO: implement
+        String nl = System.lineSeparator(); // get the current os new line seperator
+
+        // 1. Write the .voc file
+        BufferedWriter vocWriter = new BufferedWriter(new FileWriter(fileName + VOC_FILE_SUFFIX)); // creates a representation in the program and wrapping it with buffer
+        vocWriter.write(mVocabulary.length + " words" + nl);
+        for (int i = 0; i < mVocabulary.length; i++) {
+            vocWriter.write(i + "," + mVocabulary[i] + nl);
+        }
+        vocWriter.close();
+
+        // 2. Write the .counts file
+        BufferedWriter countsWriter = new BufferedWriter(new FileWriter(fileName + COUNTS_FILE_SUFFIX));
+        for (int i = 0; i < mBigramCounts.length; i++) {
+            for (int j = 0; j < mBigramCounts[i].length; j++) {
+                if (mBigramCounts[i][j] > 0) {
+                    countsWriter.write(i + "," + j + ":" + mBigramCounts[i][j] + nl);
+                }
+            }
+        }
+        countsWriter.close();
     }
 
     /*
