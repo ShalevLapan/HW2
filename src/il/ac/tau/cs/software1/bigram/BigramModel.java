@@ -1,7 +1,15 @@
 package il.ac.tau.cs.software1.bigram;
 
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Locale;
+import java.util.Scanner;
 
 public class BigramModel {
     public static final int MAX_VOCABULARY_SIZE = 14500;
@@ -74,13 +82,49 @@ public class BigramModel {
     // Questions 1 - 5: implement these
     ///////////////////////////////////////////////////////////////////////////
 
+    // Helper Method that returns the trimed array acording to the wanted size
+    public static String[] copyPrefix(String[] arr, int size){ 
+        String[] result = new String[size];
+        for (int i=0; i < size; i++){
+            result[i] = arr[i];
+        }
+        return result;
+    }
+
     /*
      * @post: mVocabulary = prev(mVocabulary)
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
         // TODO: implement
-        return null;
+        // Read the file
+      
+        BufferedReader reader = new BufferedReader(new FileReader(fileName)); // reading the file
+        String[] tempVocab = new String[MAX_VOCABULARY_SIZE]; // creating a new String array
+        int count = 0; 
+
+        String line; // creating a variable 
+        while ((line = reader.readLine()) != null && count < MAX_VOCABULARY_SIZE) {
+            
+            // Start from index 0 and trim the line to get the legal words
+            String[] tokens = line.trim().split("\\s+");
+
+            for (String t : tokens){
+                if (count == MAX_VOCABULARY_SIZE){
+                    break;
+                }
+                String norm = normalizeWord(t);
+                if (norm != null && findIndex(tempVocab, norm) == ELEMENT_NOT_FOUND){
+                    tempVocab[count] = norm;
+                    count ++;
+                }
+
+            }
+            
+        }
+
+        reader.close();
+        return copyPrefix(tempVocab, count);
     }
 
     /*
