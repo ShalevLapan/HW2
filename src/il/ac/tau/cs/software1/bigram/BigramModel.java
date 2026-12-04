@@ -124,7 +124,7 @@ public class BigramModel {
         }
 
         reader.close();
-        return copyPrefix(tempVocab, count);
+        return copyPrefix(tempVocab, count); // Returns the final vocabulary array
     }
 
     /*
@@ -133,9 +133,28 @@ public class BigramModel {
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
         // TODO: implement
-        return null;
-    }
 
+        int[][] counts = new int[vocabulary.length][vocabulary.length]; // Creates a matrix with vocabulary lenght
+        BufferedReader reader = new BufferedReader(new FileReader(fileName)); // creates the abillity to read code
+
+        String line;
+        while ((line = reader.readLine()) != null) { // runs on the original file
+            String[] tokens = line.trim().split("\\s+"); // 
+            int prevIndex = ELEMENT_NOT_FOUND; // resets at the start of every new line
+
+            for (String t : tokens) {
+                int currIndex = findIndex(vocabulary, normalizeWord(t));
+                if (prevIndex != ELEMENT_NOT_FOUND && currIndex != ELEMENT_NOT_FOUND) {
+                    counts[prevIndex][currIndex]++;
+                }
+                prevIndex = currIndex;
+            }
+        }
+
+        reader.close();
+        return counts;
+    }
+    
     /*
      * @pre: the method initModel was called (the language model is initialized)
      * @pre: fileName is a legal file path
