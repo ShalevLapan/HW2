@@ -234,7 +234,28 @@ public class BigramModel {
      */
     public boolean isLegalSentence(String sentence) { // Question 5
         // TODO: implement
-        return false;
+        // An empty sentence is always legal
+        if (sentence.isEmpty()) {
+            return true;
+        }
+
+        // Split the sentence into words (guaranteed to be lowercase and separated by a single space)
+        String[] words = sentence.split(" ");
+
+        // A single-word sentence is legal if and only if the word exists in the vocabulary
+        if (words.length == 1) {
+            return getWordIndex(words[0]) != ELEMENT_NOT_FOUND;
+        }
+
+        // Check every pair of adjacent words using the given getBigramCount method
+        for (int i = 0; i < words.length - 1; i++) {
+            // getBigramCount also returns 0 if either word is not in the vocabulary
+            if (getBigramCount(words[i], words[i + 1]) == 0) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     ///////////////////////////////////////////////////////////////////////////
