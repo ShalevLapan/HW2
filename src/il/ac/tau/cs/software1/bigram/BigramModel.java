@@ -187,7 +187,43 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void loadModel(String fileName) throws IOException { // Question 4
-        // TODO: implement
+        // 1. Read the .voc file
+        BufferedReader vocReader = new BufferedReader(new FileReader(fileName + VOC_FILE_SUFFIX));
+        // Read the first line (e.g., "5 words") and parse the number of words
+        String firstLine = vocReader.readLine();
+        int vocabSize = Integer.parseInt(firstLine.trim().split("\\s+")[0]);
+        // Allocate a brand-new vocabulary array (do not modify any previous array)
+        String[] vocabulary = new String[vocabSize];
+
+        String line;
+        while ((line = vocReader.readLine()) != null) {
+            // Split on the first comma only, in case a word itself contains a comma
+            int commaIndex = line.indexOf(',');
+            int index = Integer.parseInt(line.substring(0, commaIndex));
+            String word = line.substring(commaIndex + 1);
+            vocabulary[index] = word;
+        }
+        vocReader.close();
+
+        // 2. Read the .counts file
+        // Allocate a brand-new counts array (all cells start at 0 automatically)
+        int[][] counts = new int[vocabSize][vocabSize];
+        BufferedReader countsReader = new BufferedReader(new FileReader(fileName + COUNTS_FILE_SUFFIX));
+
+        while ((line = countsReader.readLine()) != null) {
+            // Each line has the format "i,j:count" (e.g., "0,0:3")
+            int commaIndex = line.indexOf(',');
+            int colonIndex = line.indexOf(':');
+            int i = Integer.parseInt(line.substring(0, commaIndex));
+            int j = Integer.parseInt(line.substring(commaIndex + 1, colonIndex));
+            int count = Integer.parseInt(line.substring(colonIndex + 1));
+            counts[i][j] = count;
+        }
+        countsReader.close();
+
+        // 3. Point the fields to the newly created arrays
+        mVocabulary = vocabulary;
+        mBigramCounts = counts;
     }
 
     /*
